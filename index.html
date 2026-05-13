@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three Mythic Scenes - 3D Web</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="./css/custom.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #0b0f16;
+      color: #f5f1e8;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+      background:
+        radial-gradient(circle at 8% 18%, rgba(118, 8, 8, 0.34), transparent 28%),
+        radial-gradient(circle at 88% 42%, rgba(92, 0, 0, 0.28), transparent 30%),
+        radial-gradient(circle at 32% 92%, rgba(145, 9, 9, 0.18), transparent 34%),
+        linear-gradient(180deg, #12090b 0%, #0b0f16 38%, #13080a 100%);
+    }
+
+    .background-bones {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0.62;
+    }
+
+    .background-bones::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        url("./images/blood-handprint.jpeg") 6% 16% / 112px 112px no-repeat,
+        url("./images/blood-handprint.jpeg") 91% 27% / 96px 96px no-repeat,
+        url("./images/blood-handprint.jpeg") 16% 78% / 82px 82px no-repeat,
+        url("./images/blood-handprint.jpeg") 82% 88% / 126px 126px no-repeat,
+        radial-gradient(circle at 18% 26%, rgba(150, 0, 0, 0.30), transparent 18%),
+        radial-gradient(circle at 76% 72%, rgba(112, 0, 0, 0.28), transparent 22%),
+        radial-gradient(ellipse at 52% 102%, rgba(80, 0, 0, 0.38), transparent 36%);
+      filter: saturate(1.12) contrast(1.04);
+      mix-blend-mode: screen;
+    }
+
+    .background-bones::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        url("./images/bones.png") -8% 62% / 430px auto no-repeat,
+        url("./images/bones.png") 108% 14% / 500px auto no-repeat,
+        url("./images/bones.png") 52% 96% / 610px auto no-repeat,
+        url("./images/bones.png") 50% 100% / 610px auto no-repeat,
+        repeating-linear-gradient(100deg, rgba(92,0,0,0.10) 0 2px, transparent 2px 24px);
+      opacity: 0.34;
+      filter: blur(0.2px);
+    }
+
+    .bone {
+      position: absolute;
+      width: clamp(210px, 34vw, 520px);
+      height: clamp(116px, 19vw, 290px);
+      background: url("./images/bones.png") center / contain no-repeat;
+      opacity: 0.58;
+      filter: drop-shadow(0 0 22px rgba(255,245,220,0.12));
+    }
+
+    .blood-mark {
+      position: absolute;
+      width: clamp(68px, 9vw, 128px);
+      aspect-ratio: 1;
+      background: url("./images/blood-handprint.jpeg") center / contain no-repeat;
+      opacity: 0.66;
+      mix-blend-mode: screen;
+      filter: saturate(1.45) contrast(1.18) drop-shadow(0 0 18px rgba(145,0,0,0.35));
+    }
+
+    .blood-mark-one {
+      top: 9%;
+      left: 18%;
+      transform: rotate(-16deg);
+    }
+
+    .blood-mark-two {
+      top: 46%;
+      right: 14%;
+      transform: rotate(22deg) scale(0.86);
+    }
+
+    .blood-mark-three {
+      bottom: 13%;
+      left: 56%;
+      transform: rotate(9deg) scale(1.18);
+    }
+
+    /*
+      The old CSS-drawn bones are now replaced by the user's real bone image.
+      Keeping the class names avoids touching the rest of the page structure.
+    */
+    .bone::before,
+    .bone::after {
+      display: none;
+    }
+
+    .bone-one {
+      top: 18%;
+      left: -8%;
+      transform: rotate(-12deg);
+    }
+
+    .bone-two {
+      top: 54%;
+      right: -12%;
+      transform: rotate(10deg) scale(0.92);
+      opacity: 0.50;
+    }
+
+    .bone-three {
+      bottom: -3%;
+      left: 21%;
+      transform: rotate(4deg) scale(0.74);
+      opacity: 0.42;
+    }
+
+    .rib {
+      position: absolute;
+      width: clamp(88px, 11vw, 160px);
+      aspect-ratio: 1;
+      border: 0;
+      background:
+        url("./images/blood-handprint.jpeg") center / contain no-repeat;
+      opacity: 0.58;
+      filter: saturate(1.35) contrast(1.12) drop-shadow(0 0 20px rgba(132,0,0,0.32));
+      mix-blend-mode: screen;
+    }
+
+    .rib-one {
+      top: 34%;
+      left: 9%;
+      transform: rotate(18deg);
+    }
+
+    .rib-two {
+      top: 10%;
+      right: 18%;
+      transform: rotate(-34deg) scale(0.82);
+      opacity: 0.38;
+    }
+
+    .hero-bones {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .hero-bone-one {
+      top: 12%;
+      left: -8%;
+      transform: rotate(-15deg) scale(0.92);
+    }
+
+    .hero-bone-two {
+      right: -9%;
+      bottom: 12%;
+      transform: rotate(12deg) scale(1.08);
+    }
+
+    .hero-rib-one {
+      left: 16%;
+      bottom: 18%;
+      transform: rotate(-18deg) scale(0.92);
+      opacity: 0.44;
+    }
+
+    .top-nav,
+    header,
+    .story-section,
+    .model-showcase,
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.10), rgba(22,0,0,0.52) 58%, rgba(0,0,0,0.82)),
+        radial-gradient(circle at 12% 18%, rgba(135,0,0,0.42), transparent 28%),
+        radial-gradient(circle at 88% 76%, rgba(95,0,0,0.36), transparent 30%),
+        radial-gradient(circle at 50% 15%, rgba(213,255,0,0.20), transparent 32%),
+        url("./images/mysterious-resurgence-bg.jpg") center / cover no-repeat,
+        linear-gradient(180deg, #101726 0%, #0b0f16 100%);
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 16% 82%, rgba(156,0,0,0.34), transparent 20%),
+        radial-gradient(circle at 78% 18%, rgba(120,0,0,0.24), transparent 18%),
+        radial-gradient(circle at 50% 18%, rgba(221,255,0,0.32), transparent 22%),
+        radial-gradient(circle at 50% 82%, rgba(218,255,0,0.24), transparent 34%),
+        linear-gradient(90deg, rgba(0,0,0,0.74), transparent 24%, transparent 76%, rgba(0,0,0,0.74));
+      mix-blend-mode: screen;
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(25,0,0,0.48), rgba(0,0,0,0.12) 42%, rgba(30,0,0,0.82)),
+        repeating-linear-gradient(92deg, rgba(105,0,0,0.16) 0 2px, transparent 2px 18px),
+        radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.40) 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    header .hero-bones {
+      position: absolute;
+      z-index: 0;
+    }
+
+    header h1 {
+      margin: 0 0 1rem;
+    }
+
+    .hero-title {
+      display: grid;
+      gap: 0.05em;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3.2rem, 10vw, 9rem);
+      line-height: 0.84;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: clamp(1px, 0.12vw, 2px) rgba(247,255,183,0.9);
+      background:
+        linear-gradient(180deg, #ffffff 0%, #efff75 26%, #cbff00 56%, #2f4d04 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter:
+        drop-shadow(0 0 10px rgba(209,255,0,0.95))
+        drop-shadow(0 0 34px rgba(142,255,0,0.65))
+        drop-shadow(0 18px 10px rgba(0,0,0,0.82));
+    }
+
+    .hero-title span:last-child {
+      transform: translateX(0.08em);
+    }
+
+    header p {
+      max-width: 800px;
+      font-size: 1.05rem;
+      color: #d9d3c6;
+      margin-bottom: 2rem;
+    }
+
+    .nav-btn {
+      display: inline-block;
+      padding: 0.9rem 1.6rem;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.06);
+      transition: 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.14);
+      transform: translateY(-2px);
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 6vw;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: rgba(8, 12, 18, 0.88);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-brand {
+      color: #fff7dd;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+    }
+
+    .nav-brand:hover {
+      color: #fff7dd;
+    }
+
+    .navbar-toggler {
+      display: none;
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      color: #f3d57b;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.2rem rgba(212,175,55,0.22);
+    }
+
+    .navbar-toggler-icon {
+      display: block;
+      width: 1.25rem;
+      height: 1rem;
+      background:
+        linear-gradient(#f3d57b, #f3d57b) 0 0 / 100% 2px no-repeat,
+        linear-gradient(#f3d57b, #f3d57b) 0 50% / 100% 2px no-repeat,
+        linear-gradient(#f3d57b, #f3d57b) 0 100% / 100% 2px no-repeat;
+    }
+
+    .navbar-collapse {
+      display: flex;
+      justify-content: flex-end;
+      flex-basis: auto;
+      flex-grow: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      color: #d9d3c6;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: #1c1608;
+      background: #d4af37;
+    }
+
+    .dropdown-menu {
+      display: none;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(8, 12, 18, 0.96);
+      backdrop-filter: blur(12px);
+    }
+
+    .dropdown-menu.show {
+      display: block;
+    }
+
+    .dropdown-item {
+      color: #d9d3c6;
+    }
+
+    .dropdown-item:hover,
+    .dropdown-item:focus {
+      color: #1c1608;
+      background: #d4af37;
+    }
+
+    .music-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      background: rgba(0,0,0,0.26);
+      backdrop-filter: blur(8px);
+    }
+
+    .music-panel input[type="range"] {
+      width: 150px;
+      accent-color: #d4af37;
+    }
+
+    .music-status {
+      min-width: 120px;
+      color: #d9d3c6;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .story-section {
+      min-height: 100vh;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      align-items: center;
+      padding: 5rem 6vw;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 9% 28%, rgba(105,0,0,0.20), transparent 30%),
+        radial-gradient(circle at 87% 82%, rgba(128,0,0,0.16), transparent 32%),
+        linear-gradient(180deg, rgba(255,255,255,0.012), rgba(32,0,0,0.12));
+    }
+
+    .story-section::before,
+    .model-showcase::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        url("./images/blood-handprint.jpeg") 7% 18% / 92px 92px no-repeat,
+        url("./images/blood-handprint.jpeg") 87% 74% / 118px 118px no-repeat,
+        url("./images/bones.png") 100% 100% / min(58vw, 620px) auto no-repeat,
+        url("./images/bones.png") 0% 0% / min(42vw, 460px) auto no-repeat;
+      opacity: 0.24;
+      mix-blend-mode: screen;
+      filter: saturate(1.22) contrast(1.08);
+    }
+
+    .story-section > *,
+    .model-showcase > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .story-section > .text-panel {
+      flex: 1 1 340px;
+    }
+
+    .story-section > .viewer {
+      flex: 1.15 1 460px;
+    }
+
+    .story-section:nth-child(even) {
+      background:
+        radial-gradient(circle at 14% 72%, rgba(145,0,0,0.22), transparent 30%),
+        radial-gradient(circle at 76% 18%, rgba(78,0,0,0.24), transparent 28%),
+        linear-gradient(180deg, rgba(255,255,255,0.018), rgba(255,255,255,0.006));
+    }
+
+    .text-panel {
+      padding: 1rem;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      margin-bottom: 1rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.18);
+      color: #f3d57b;
+      font-size: 0.9rem;
+    }
+
+    .text-panel h2 {
+      font-size: clamp(1.8rem, 3vw, 3rem);
+      margin: 0 0 1rem;
+      color: #fff7dd;
+    }
+
+    .text-panel p {
+      max-width: 620px;
+      color: #d8d2c8;
+      margin-bottom: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .control-group {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .control-label {
+      color: #bfb7a7;
+      font-size: 0.9rem;
+      margin-right: 0.1rem;
+    }
+
+    button {
+      padding: 0.8rem 1rem;
+      border: none;
+      border-radius: 12px;
+      background: #d4af37;
+      color: #1c1608;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .secondary-btn {
+      background: rgba(255,255,255,0.1);
+      color: #f6efe0;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .secondary-btn.is-active {
+      background: #f3d57b;
+      color: #1b1608;
+    }
+
+    .color-control {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      padding-top: 0.25rem;
+    }
+
+    .color-label {
+      width: 100%;
+      color: #bfb7a7;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .color-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.52rem 0.68rem;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: #f6efe0;
+      font-size: 0.82rem;
+      line-height: 1;
+    }
+
+    .color-swatch::before {
+      content: "";
+      width: 0.8rem;
+      height: 0.8rem;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--swatch, #d4af37);
+      border: 1px solid rgba(255,255,255,0.42);
+      box-shadow: 0 0 12px rgba(212,175,55,0.35);
+    }
+
+    .color-swatch.is-active {
+      background: #f3d57b;
+      color: #1b1608;
+      border-color: rgba(243,213,123,0.9);
+    }
+
+    .custom-color {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.44rem 0.62rem;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: #f6efe0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .custom-color input {
+      width: 1.35rem;
+      height: 1.35rem;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,0.42);
+      border-radius: 999px;
+      background: transparent;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .viewer {
+      width: 100%;
+      height: 72vh;
+      min-height: 420px;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      background: radial-gradient(circle at center, #1a2235 0%, #090c12 100%);
+      box-shadow: 0 16px 60px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .viewer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .viewer-label {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      font-size: 0.9rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .viewer-status {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      max-width: min(88%, 320px);
+      padding: 0.7rem 0.9rem;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #ffe3a6;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      border: 1px solid rgba(255, 215, 135, 0.18);
+      backdrop-filter: blur(6px);
+      display: none;
+      z-index: 2;
+    }
+
+    .viewer-status.is-info {
+      display: block;
+      color: #dbe8ff;
+      border-color: rgba(170, 205, 255, 0.22);
+    }
+
+    .viewer-status.is-warning {
+      display: block;
+      color: #ffe3a6;
+      border-color: rgba(255, 215, 135, 0.18);
+    }
+
+    .model-showcase {
+      padding: 5rem 6vw;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 14%, rgba(102,0,0,0.20), transparent 24%),
+        radial-gradient(circle at 8% 86%, rgba(128,0,0,0.16), transparent 26%),
+        radial-gradient(circle at 15% 10%, rgba(212,175,55,0.10), transparent 28%),
+        linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+    }
+
+    .showcase-heading {
+      max-width: 980px;
+      margin-bottom: 2rem;
+    }
+
+    .showcase-heading h2 {
+      margin: 0 0 0.8rem;
+      font-size: clamp(1.7rem, 3vw, 2.6rem);
+      color: #fff7dd;
+    }
+
+    .showcase-heading p {
+      color: #d8d2c8;
+      margin: 0;
+      max-width: 760px;
+    }
+
+    .model-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.4rem;
+    }
+
+    .model-card {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      flex: 1 1 min(100%, 420px);
+      gap: 1rem;
+      min-height: 520px;
+      padding: 1rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 22px;
+      background: rgba(255,255,255,0.045);
+      box-shadow: 0 14px 42px rgba(0,0,0,0.22);
+    }
+
+    .model-info h3 {
+      margin: 0 0 0.55rem;
+      color: #f3d57b;
+      font-size: 1.2rem;
+    }
+
+    .model-info p {
+      margin: 0;
+      color: #cbc4b8;
+      font-size: 0.95rem;
+    }
+
+    .model-card .controls {
+      margin-top: 1rem;
+    }
+
+    .mini-viewer {
+      height: 340px;
+      min-height: 300px;
+      border-radius: 18px;
+    }
+
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background:
+        radial-gradient(circle at center, rgba(245,224,160,0.12), transparent 40%),
+        rgba(6, 8, 12, 0.94);
+      z-index: 3;
+    }
+
+    .photo-overlay.is-visible {
+      display: flex;
+    }
+
+    .photo-overlay img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.45);
+    }
+
+    .photo-missing {
+      display: none;
+      max-width: 280px;
+      padding: 1rem;
+      border: 1px solid rgba(255,215,135,0.22);
+      border-radius: 16px;
+      background: rgba(0,0,0,0.55);
+      color: #ffe3a6;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .photo-overlay.is-missing img {
+      display: none;
+    }
+
+    .photo-overlay.is-missing .photo-missing {
+      display: block;
+    }
+
+    footer {
+      padding: 3rem 6vw 4rem;
+      text-align: center;
+      color: #b4b0a8;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: rgba(8, 12, 18, 0.88);
+    }
+
+    footer a {
+      color: #f3d57b;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: #fff7dd;
+    }
+
+    @media (max-width: 980px) {
+      .viewer {
+        height: 56vh;
+      }
+
+      .model-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .music-panel {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .music-status {
+        text-align: center;
+      }
+
+      .top-nav {
+        align-items: flex-start;
+      }
+
+      .navbar-collapse {
+        display: none;
+        width: 100%;
+      }
+
+      .navbar-collapse.show {
+        display: block;
+      }
+
+      .navbar-toggler {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <div class="background-bones" aria-hidden="true">
+    <span class="bone bone-one"></span>
+    <span class="bone bone-two"></span>
+    <span class="bone bone-three"></span>
+    <span class="rib rib-one"></span>
+    <span class="rib rib-two"></span>
+    <span class="blood-mark blood-mark-one"></span>
+    <span class="blood-mark blood-mark-two"></span>
+    <span class="blood-mark blood-mark-three"></span>
+  </div>
+  <nav class="top-nav navbar navbar-expand-lg" aria-label="Primary navigation">
+    <a class="nav-brand navbar-brand" href="#top">MYSTERIOUS RESURGENCE</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="main-nav">
+      <div class="nav-links navbar-nav">
+        <div class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Scenes</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#scene1">Scene 1</a></li>
+            <li><a class="dropdown-item" href="#scene2">Scene 2</a></li>
+            <li><a class="dropdown-item" href="#scene3">Scene 3</a></li>
+          </ul>
+        </div>
+        <div class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Model Groups</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#scene1-objects">Scene 1 Models</a></li>
+            <li><a class="dropdown-item" href="#scene2-objects">Scene 2 Models</a></li>
+            <li><a class="dropdown-item" href="#scene3-objects">Scene 3 Models</a></li>
+          </ul>
+        </div>
+        <a class="nav-link" href="about.html">About</a>
+      </div>
+    </div>
+  </nav>
+  <header id="top" class="container-fluid">
+    <div class="hero-bones" aria-hidden="true">
+      <span class="bone hero-bone-one"></span>
+      <span class="bone hero-bone-two"></span>
+      <span class="rib hero-rib-one"></span>
+      <span class="blood-mark blood-mark-one"></span>
+      <span class="blood-mark blood-mark-two"></span>
+      <span class="blood-mark blood-mark-three"></span>
+    </div>
+    <h1 class="hero-title" aria-label="Mysterious Resurgence">
+      <span>Mysterious</span>
+      <span>Resurgence</span>
+    </h1>
+    <p>
+      This is a story about a mysterious temple, a sealed ghost, and a descending god.
+    </p>
+    <div class="controls">
+      <a class="nav-btn" href="#scene1">Start</a>
+      <a class="nav-btn" href="about.html">About</a>
+    </div>
+    <div class="music-panel">
+      <audio id="bgm" src="./audio/temple-music.mp3" loop preload="auto"></audio>
+      <button onclick="toggleMusic(this)">Play music</button>
+      <label>
+        Volume
+        <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.45" oninput="setMusicVolume(this.value)" />
+      </label>
+      <span class="music-status" id="music-status">Music paused</span>
+    </div>
+  </header>
+
+  <section class="story-section container-fluid row align-items-center" id="scene1">
+    <div class="text-panel col-12 col-lg-5">
+      <span class="tag">First</span>
+      <h2>The Temple</h2>
+      <p>
+        "Ghosts really exist!" said the old man at the village entrance. When I stepped into this temple, I could feel myself being watched. Was it a god? But there weren't any statues of gods in the temple, only a mirror. My head hurt so much, someone was calling to me, and there seemed to be something in this mirror?
+      </p>
+     
+      <div class="controls">
+        <button onclick="focusScene('scene1')">Scene 1</button>
+            <button onclick="toggleRotation('scene1', this)">Spin</button>
+        <button class="secondary-btn" onclick="toggleWireframe('scene1', this)">Show lines</button>
+        <div class="control-group">
+          <span class="control-label">Camera</span>
+          <button class="secondary-btn" onclick="setCameraView('scene1', 'front')">Front</button>
+          <button class="secondary-btn" onclick="setCameraView('scene1', 'close')">Close</button>
+          <button class="secondary-btn" onclick="setCameraView('scene1', 'top')">High</button>
+          <button class="secondary-btn" onclick="playStoryAnimation('scene1', this)">Explore the mirror</button>
+        </div>
+      </div>
+    </div>
+    <div class="viewer col-12 col-lg-7" id="viewer-scene1">
+      <div class="viewer-label">model 1</div>
+      <div class="viewer-status is-info">preparing viewer</div>
+    </div>
+  </section>
+
+  <section class="model-showcase container-fluid" id="scene1-objects">
+    <div class="showcase-heading">
+      <span class="tag">First Scene Props</span>
+      <h2>Further Exploring For S1</h2>
+      <p>
+        Those are components of the temple scene. These objects can be further interpreted to help understand my simple story.
+      </p>
+    </div>
+    <div class="model-grid row g-4">
+      <article class="model-card col-12 col-lg-6 col-xxl-4">
+        <div class="model-info">
+          <h3>Lotus Pond</h3>
+          <p>In Buddhism, it refers to the Pure Land of Ultimate Bliss, symbolizing a pure and undefiled Buddhist paradise (the Lotus Pond Assembly). In this story, it works with the mirror to suppress this evil spirit.</p>
+          <div class="controls">
+            <button onclick="toggleRotation('scene1-lianchi', this)">Spin</button>
+            <button class="secondary-btn" onclick="setCameraView('scene1-lianchi', 'front')">Front</button>
+            <button class="secondary-btn" onclick="toggleWireframe('scene1-lianchi', this)">Show lines</button>
+            <button class="secondary-btn" onclick="togglePhoto('scene1-lianchi', this)">Photo</button>
+          </div>
+        </div>
+        <div class="viewer mini-viewer" id="viewer-scene1-lianchi">
+          <div class="viewer-label">First scene prop: Lotus Pond</div>
+          <div class="viewer-status is-info">preparing viewer</div>
+        </div>
+      </article>
+
+      <article class="model-card col-12 col-lg-6 col-xxl-4">
+        <div class="model-info">
+          <h3>Furnace</h3>
+          <p>Incense burners were considered a means of communicating with the gods, because the steam from burning incense was believed to reach the heavens.</p>
+          <div class="controls">
+            <button onclick="toggleRotation('scene1-lu', this)">Spin</button>
+            <button class="secondary-btn" onclick="setCameraView('scene1-lu', 'front')">Front</button>
+            <button class="secondary-btn" onclick="toggleWireframe('scene1-lu', this)">Show lines</button>
+            <button class="secondary-btn" onclick="togglePhoto('scene1-lu', this)">Photo</button>
+          </div>
+        </div>
+        <div class="viewer mini-viewer" id="viewer-scene1-lu">
+          <div class="viewer-label">First scene prop: Furnace</div>
+          <div class="viewer-status is-info">preparing viewer</div>
+        </div>
+      </article>
+
+      <article class="model-card col-12 col-lg-6 col-xxl-4">
+        <div class="model-info">
+          <h3>Weapon rack</h3>
+          <p>Weapon suspected of having fought against vengeful spirits</p>
+          <div class="controls">
+            <button onclick="toggleRotation('scene1-weapon-rack', this)">Spin</button>
+            <button class="secondary-btn" onclick="setCameraView('scene1-weapon-rack', 'front')">Front</button>
+            <button class="secondary-btn" onclick="toggleWireframe('scene1-weapon-rack', this)">Show lines</button>
+            <button class="secondary-btn" onclick="togglePhoto('scene1-weapon-rack', this)">Photo</button>
+          </div>
+        </div>
+        <div class="viewer mini-viewer" id="viewer-scene1-weapon-rack">
+          <div class="viewer-label">First scene prop: Weapon Rack</div>
+          <div class="viewer-status is-info">preparing viewer</div>
+        </div>
+      </article>
+
+      <article class="model-card col-12 col-lg-6 col-xxl-4">
+        <div class="model-info">
+          <h3>Tripod</h3>
+          <p>An important bronze artifact from ancient China, it was originally used as a cooking utensil for cooking food, and later developed into a ritual vessel for sacrifices, symbolizing national power, the legitimacy of the throne, wealth, and status.</p>
+          <div class="controls">
+            <button onclick="toggleRotation('scene1-ding', this)">Spin</button>
+            <button class="secondary-btn" onclick="setCameraView('scene1-ding', 'front')">Front</button>
+            <button class="secondary-btn" onclick="toggleWireframe('scene1-ding', this)">Show lines</button>
+            <button class="secondary-btn" onclick="togglePhoto('scene1-ding', this)">Photo</button>
+          </div>
+        </div>
+        <div class="viewer mini-viewer" id="viewer-scene1-ding">
+          <div class="viewer-label">First scene prop: Tripod</div>
+          <div class="viewer-status is-info">preparing viewer</div>
+        </div>
+      </article>
+
+      <article class="model-card col-12 col-lg-6 col-xxl-4">
+        <div class="model-info">
+          <h3>Fangzun</h3>
+          <p>The Fangzun, mainly referring to a square bronze wine vessel from the Shang and Zhou dynasties in China, is not only an outstanding representative of the glorious Bronze Age, but also carries profound sacrificial culture and symbolic meaning.</p>
+          <div class="controls">
+            <button onclick="toggleRotation('scene1-fangzun', this)">Spin</button>
+            <button class="secondary-btn" onclick="setCameraView('scene1-fangzun', 'front')">Front</button>
+            <button class="secondary-btn" onclick="toggleWireframe('scene1-fangzun', this)">Show lines</button>
+            <button class="secondary-btn" onclick="togglePhoto('scene1-fangzun', this)">Photo</button>
+          </div>
+        </div>
+        <div class="viewer mini-viewer" id="viewer-scene1-fangzun">
+          <div class="viewer-label">First scene prop: Fangzun</div>
+          <div class="viewer-status is-info">preparing viewer</div>
+        </div>
+      </article>
+
+      <article class="model-card col-12 col-lg-6 col-xxl-4">
+        <div class="model-info">
+          <h3>Mirror</h3>
+          <p>In this story, the mirror and the lotus pond form a knot, sealing the evil spirit in a space outside the real world.It replaced the original statue of the deity in the temple.</p>
+          <div class="controls">
+            <button onclick="toggleRotation('scene1-mirror', this)">Spin</button>
+            <button class="secondary-btn" onclick="setCameraView('scene1-mirror', 'front')">Front</button>
+            <button class="secondary-btn" onclick="toggleWireframe('scene1-mirror', this)">Show lines</button>
+            <button class="secondary-btn" onclick="togglePhoto('scene1-mirror', this)">Photo</button>
+          </div>
+        </div>
+        <div class="viewer mini-viewer" id="viewer-scene1-mirror">
+          <div class="viewer-label">First scene prop: Mirror</div>
+          <div class="viewer-status is-info">preparing viewer</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="story-section container-fluid row align-items-center" id="scene2">
+    <div class="text-panel col-12 col-lg-5">
+      <span class="tag">Second Scene</span>
+      <h2>Shadow</h2>
+      <p>
+        The reflection in the mirror wasn't mine. Countless bones piled up like a mountain, and on these skeletons, a black figure was impaled through the chest by a nail. It seemed to see me; had this feeling of being watched always been it watching me? My body began to move out of control. What was it going to do?
+      </p>
+     
+      <div class="controls">
+        <button onclick="focusScene('scene2')">Scene 2</button>
+        <button onclick="toggleRotation('scene2', this)">Spin</button>
+        <button class="secondary-btn" onclick="toggleWireframe('scene2', this)">Show lines</button>
+        <div class="control-group">
+          <span class="control-label">Camera</span>
+          <button class="secondary-btn" onclick="setCameraView('scene2', 'front')">Front</button>
+          <button class="secondary-btn" onclick="setCameraView('scene2', 'close')">Close</button>
+          <button class="secondary-btn" onclick="setCameraView('scene2', 'top')">High</button>
+          <button class="secondary-btn" onclick="playStoryAnimation('scene2', this)">Pull out the nail</button>
+        </div>
+      </div>
+    </div>
+    <div class="viewer col-12 col-lg-7" id="viewer-scene2">
+      <div class="viewer-label">model 2</div>
+      <div class="viewer-status is-info">preparing viewer</div>
+    </div>
+  </section>
+
+  <section class="model-showcase container-fluid" id="scene2-objects">
+    <div class="showcase-heading">
+      <span class="tag">Second Scene Prop</span>
+      <h2>Further Exploring For S2</h2>
+      <p>
+        Coffin nails are believed to suppress evil spirits. 
+      </p>
+    </div>
+    <div class="model-grid row g-4">
+      <article class="model-card col-12 col-lg-6 col-xxl-4">
+        <div class="model-info">
+          <h3>Coffin nails</h3>
+          <p>In the story, a god used them to seal away a vengeful ghost. Although the ghost later broke free and escaped in the mist, the name on the coffin nail reminded me of the god's name.</p>
+          <div class="controls">
+            <button onclick="toggleRotation('scene2-coffin-nail', this)">Spin</button>
+            <button class="secondary-btn" onclick="setCameraView('scene2-coffin-nail', 'front')">Front</button>
+            <button class="secondary-btn" onclick="toggleWireframe('scene2-coffin-nail', this)">Show lines</button>
+            <button class="secondary-btn" onclick="togglePhoto('scene2-coffin-nail', this)">Photo</button>
+          </div>
+        </div>
+        <div class="viewer mini-viewer" id="viewer-scene2-coffin-nail">
+          <div class="viewer-label">Second scene prop: Coffin Nail</div>
+          <div class="viewer-status is-info">preparing viewer</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="story-section container-fluid row align-items-center" id="scene3">
+    <div class="text-panel col-12 col-lg-5">
+      <span class="tag">Scene 3</span>
+      <h2>Yang Jian</h2>
+      <p>
+        It transformed into black mist, gradually enveloping the city, melting everyone who came into contact with it into blood. I watched in despair as this unfolded, then, incredulously, picked up the nail. Suddenly, I saw a name written on it in ancient script: Yang Jian.
+      </p>
+      <p>
+        In that instant, scorching light bathed the city, and a figure slowly descended from the sky. The black mist instantly dissipated, and he watched it all, seemingly saying something before tossing his weapon. This casual throw struck the last small patch of black mist, instantly halting its movement. He simply watched, his face showing neither joy nor anger.
+      </p>
+      <div class="controls">
+        <button onclick="focusScene('scene3')">Scene 3</button>
+        <button onclick="toggleRotation('scene3', this)">Spin</button>
+        <button class="secondary-btn" onclick="toggleWireframe('scene3', this)">Show lines</button>
+        <div class="control-group">
+          <span class="control-label">Camera</span>
+          <button class="secondary-btn" onclick="setCameraView('scene3', 'front')">Front</button>
+          <button class="secondary-btn" onclick="setCameraView('scene3', 'close')">Close</button>
+          <button class="secondary-btn" onclick="setCameraView('scene3', 'top')">High</button>
+          <button class="secondary-btn" onclick="playStoryAnimation('scene3', this)">Call This Name!</button>
+        </div>
+      </div>
+    </div>
+    <div class="viewer col-12 col-lg-7" id="viewer-scene3">
+      <div class="viewer-label">model 3</div>
+      <div class="viewer-status is-info">preparing viewer</div>
+    </div>
+  </section>
+
+  <section class="model-showcase container-fluid" id="scene3-objects">
+    <div class="showcase-heading">
+      <span class="tag">Third Scene Prop</span>
+      <h2>Further Exploring For S3</h2>
+      <p>
+        The weapon Yang Jian used after his arrival
+      </p>
+    </div>
+    <div class="model-grid row g-4">
+      <article class="model-card col-12 col-lg-6 col-xxl-4">
+        <div class="model-info">
+          <h3>Three-pointed double-ended knife</h3>
+          <p>This is a weapon of the gods; the nails at the back can suppress evil spirits, and the blade at the front can be used to dismember.</p>
+          <div class="controls">
+            <button onclick="toggleRotation('scene3-sanjian-blade', this)">Spin</button>
+            <button class="secondary-btn" onclick="setCameraView('scene3-sanjian-blade', 'front')">Front</button>
+            <button class="secondary-btn" onclick="toggleWireframe('scene3-sanjian-blade', this)">Show lines</button>
+            <button class="secondary-btn" onclick="togglePhoto('scene3-sanjian-blade', this)">Photo</button>
+          </div>
+        </div>
+        <div class="viewer mini-viewer" id="viewer-scene3-sanjian-blade">
+          <div class="viewer-label">Third scene prop: Three-Pointed Double-Ended Blade</div>
+          <div class="viewer-status is-info">preparing viewer</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="container-fluid">
+    <p>&copy; 2026 Mysterious Resurgence. A mobile-first Web3D storytelling project.</p>
+    <p>
+      Built with Bootstrap layout classes, custom CSS, Three.js model viewers, Blender GLB assets, responsive navigation, audio, and interactive controls.
+    </p>
+    <p>
+      <a href="#top">Back to top</a> ·
+      <a href="about.html">About the project</a>
+    </p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="./js/navbar-fallback.js"></script>
+  <script src="./temple-embedded.js"></script>
+  <script src="./vendor-legacy/three/build/three.min.js"></script>
+  <script src="./vendor-legacy/three/examples/js/controls/OrbitControls.js"></script>
+  <script src="./vendor-legacy/three/examples/js/loaders/GLTFLoader.js"></script>
+  <script>
+    window.__story3dStarted = false;
+	    window.setTimeout(() => {
+	      if (window.__story3dStarted) return;
+	      document.querySelectorAll('.viewer-status').forEach((element) => {
+	        element.textContent = 'The 3D script did not start. Please hard refresh the page; if it still fails, the server may not be serving the local Three.js files correctly.';
+	        element.className = 'viewer-status is-warning';
+	      });
+	    }, 2200);
+  </script>
+  <script>
+	    if (!window.THREE || !window.THREE.OrbitControls || !window.THREE.GLTFLoader) {
+	      document.querySelectorAll('.viewer-status').forEach((element) => {
+	        element.textContent = 'The local Three.js scripts did not load. Please confirm that `vendor-legacy/three` has been uploaded to the server.';
+	        element.className = 'viewer-status is-warning';
+	      });
+    } else {
+      const THREE = window.THREE;
+
+	    const sceneConfigs = {
+      scene1: {
+        containerId: 'viewer-scene1',
+        modelPath: './models/temple.glb?v=2026-05-06-animation',
+        embeddedKey: 'temple',
+        bg: 0x101726,
+        cameraPos: [0, 2, 6],
+        lightColor: 0xffd66b,
+        ambientIntensity: 0.25,
+        hemiIntensity: 0.18,
+        hemiSky: 0xc9d9ff,
+        hemiGround: 0x22180e,
+        dirIntensity: 0.9,
+        rimIntensity: 0.35,
+        exposure: 0.82,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0xcab27a,
+          emissive: 0x271a07
+        }
+      },
+      scene2: {
+        containerId: 'viewer-scene2',
+        modelPath: './models/bone-ghost.glb?v=2026-05-12-animation',
+        bg: 0x0a0d13,
+        cameraPos: [0, 2.2, 6.5],
+        lightColor: 0xbfd4ff,
+        ambientIntensity: 1.2,
+        hemiIntensity: 0.2,
+        hemiSky: 0x9db7da,
+        hemiGround: 0x131923,
+        dirIntensity: 1.8,
+        shadows: false,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0xbfc7d8,
+          emissive: 0x10141d
+        }
+      },
+      scene3: {
+        containerId: 'viewer-scene3',
+        modelPath: './models/yang-jian.glb?v=2026-05-12-animation',
+        bg: 0x0d1220,
+        cameraPos: [0, 3, 8],
+        lightColor: 0xdcc8ff,
+        ambientIntensity: 1.4,
+        hemiIntensity: 0.28,
+        hemiSky: 0xd3d8ff,
+        hemiGround: 0x182030,
+        dirIntensity: 2.4,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0xd7dceb,
+          emissive: 0x0f1320
+        }
+      },
+      'scene1-lianchi': {
+        containerId: 'viewer-scene1-lianchi',
+        modelPath: './models/lotus-pond.glb?v=2026-05-12-props',
+        photoPath: './photos/lotus-pond.jpg',
+        bg: 0x101726,
+        cameraPos: [0, 1.8, 5],
+        lightColor: 0xffd66b,
+        ambientIntensity: 0.75,
+        hemiIntensity: 0.35,
+        hemiSky: 0xc9d9ff,
+        hemiGround: 0x22180e,
+        dirIntensity: 1.2,
+        rimIntensity: 0.7,
+        exposure: 0.9,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0xaac7a0,
+          emissive: 0x10180f
+        }
+      },
+      'scene1-lu': {
+        containerId: 'viewer-scene1-lu',
+        modelPath: './models/furnace.glb?v=2026-05-12-props',
+        photoPath: './photos/furnace.jpg',
+        bg: 0x101726,
+        cameraPos: [0, 1.8, 5],
+        lightColor: 0xffd66b,
+        ambientIntensity: 0.75,
+        hemiIntensity: 0.35,
+        hemiSky: 0xc9d9ff,
+        hemiGround: 0x22180e,
+        dirIntensity: 1.2,
+        rimIntensity: 0.7,
+        exposure: 0.9,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0x8b8170,
+          emissive: 0x15100b
+        }
+      },
+      'scene1-weapon-rack': {
+        containerId: 'viewer-scene1-weapon-rack',
+        modelPath: './models/weapon-rack.glb?v=2026-05-12-props',
+        photoPath: './photos/weapon-rack.jpg',
+        bg: 0x101726,
+        cameraPos: [0, 1.8, 5],
+        lightColor: 0xffd66b,
+        ambientIntensity: 0.75,
+        hemiIntensity: 0.35,
+        hemiSky: 0xc9d9ff,
+        hemiGround: 0x22180e,
+        dirIntensity: 1.2,
+        rimIntensity: 0.7,
+        exposure: 0.9,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0x6f5b42,
+          emissive: 0x120c08
+        }
+      },
+      'scene1-ding': {
+        containerId: 'viewer-scene1-ding',
+        modelPath: './models/tripod-ding.glb?v=2026-05-12-props',
+        photoPath: './photos/tripod-ding.jpg',
+        bg: 0x101726,
+        cameraPos: [0, 1.8, 5],
+        lightColor: 0xffd66b,
+        ambientIntensity: 0.75,
+        hemiIntensity: 0.35,
+        hemiSky: 0xc9d9ff,
+        hemiGround: 0x22180e,
+        dirIntensity: 1.2,
+        rimIntensity: 0.7,
+        exposure: 0.9,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0x7d7664,
+          emissive: 0x11100b
+        }
+      },
+      'scene1-fangzun': {
+        containerId: 'viewer-scene1-fangzun',
+        modelPath: './models/fangzun.glb?v=2026-05-12-props',
+        photoPath: './photos/fangzun.jpg',
+        bg: 0x101726,
+        cameraPos: [0, 1.8, 5],
+        lightColor: 0xffd66b,
+        ambientIntensity: 0.75,
+        hemiIntensity: 0.35,
+        hemiSky: 0xc9d9ff,
+        hemiGround: 0x22180e,
+        dirIntensity: 1.2,
+        rimIntensity: 0.7,
+        exposure: 0.9,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0x82735b,
+          emissive: 0x151008
+        }
+      },
+      'scene1-mirror': {
+        containerId: 'viewer-scene1-mirror',
+        modelPath: './models/mirror.glb?v=2026-05-12-props',
+        photoPath: './photos/mirror.jpg',
+        bg: 0x101726,
+        cameraPos: [0, 1.8, 5],
+        lightColor: 0xffd66b,
+        ambientIntensity: 0.75,
+        hemiIntensity: 0.35,
+        hemiSky: 0xc9d9ff,
+        hemiGround: 0x22180e,
+        dirIntensity: 1.2,
+        rimIntensity: 0.7,
+        exposure: 0.9,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0xb7bec9,
+          emissive: 0x121820
+        }
+      },
+      'scene2-coffin-nail': {
+        containerId: 'viewer-scene2-coffin-nail',
+        modelPath: './models/coffin-nail.glb?v=2026-05-12-props',
+        photoPath: './photos/coffin-nail.jpg',
+        bg: 0x0a0d13,
+        cameraPos: [0, 1.6, 5],
+        lightColor: 0xbfd4ff,
+        ambientIntensity: 0.95,
+        hemiIntensity: 0.25,
+        hemiSky: 0x9db7da,
+        hemiGround: 0x131923,
+        dirIntensity: 1.7,
+        rimIntensity: 0.9,
+        exposure: 0.92,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0x2c3138,
+          emissive: 0x050607
+        }
+      },
+      'scene3-sanjian-blade': {
+        containerId: 'viewer-scene3-sanjian-blade',
+        modelPath: './models/three-pointed-blade.glb?v=2026-05-12-props',
+        photoPath: './photos/three-pointed-blade.jpg',
+        bg: 0x0d1220,
+        cameraPos: [0, 2.0, 6],
+        lightColor: 0xdcc8ff,
+        ambientIntensity: 1.1,
+        hemiIntensity: 0.3,
+        hemiSky: 0xd3d8ff,
+        hemiGround: 0x182030,
+        dirIntensity: 2.1,
+        rimIntensity: 1.0,
+        exposure: 0.95,
+        modelScale: 1.0,
+        fallbackMaterial: {
+          color: 0xcfd3dc,
+          emissive: 0x0f1320
+        }
+	      }
+	    };
+	
+	    const PROP_COLOR_OPTIONS = [
+	      {
+	        name: 'original',
+	        label: 'Original',
+	        css: 'linear-gradient(135deg, #6f6658, #e6d9b8)',
+	        color: null,
+	        strength: 0
+	      },
+	      {
+	        name: 'gold',
+	        label: 'Gold',
+	        css: '#d4af37',
+	        color: 0xd4af37,
+	        strength: 0.55,
+	        emissiveStrength: 0.08
+	      },
+	      {
+	        name: 'jade',
+	        label: 'Jade',
+	        css: '#58a76f',
+	        color: 0x58a76f,
+	        strength: 0.48,
+	        emissiveStrength: 0.04
+	      },
+	      {
+	        name: 'bone',
+	        label: 'Bone',
+	        css: '#d8d0bd',
+	        color: 0xd8d0bd,
+	        strength: 0.5,
+	        emissiveStrength: 0.02
+	      },
+	      {
+	        name: 'crimson',
+	        label: 'Crimson',
+	        css: '#7f1d1d',
+	        color: 0x7f1d1d,
+	        strength: 0.52,
+	        emissiveStrength: 0.06
+	      },
+	      {
+	        name: 'moon',
+	        label: 'Moon Blue',
+	        css: '#8fb8ff',
+	        color: 0x8fb8ff,
+	        strength: 0.46,
+	        emissiveStrength: 0.05
+	      }
+	    ];
+	    const COLOR_TINTS = {};
+	    PROP_COLOR_OPTIONS.forEach((option) => {
+	      COLOR_TINTS[option.name] = option;
+	    });
+
+	    const viewers = {};
+	    const loader = new THREE.GLTFLoader();
+	    const embeddedModelUrls = {};
+    const viewerKeysByContainerId = new Map(
+      Object.entries(sceneConfigs).map(([key, config]) => [config.containerId, key])
+    );
+    window.__story3dStarted = true;
+
+    function getEmbeddedModelSource(config) {
+      const embeddedBase64 = window.EMBEDDED_MODELS?.[config.embeddedKey];
+      if (!embeddedBase64) {
+        return null;
+      }
+
+      if (!embeddedModelUrls[config.embeddedKey]) {
+        const binary = atob(embeddedBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        embeddedModelUrls[config.embeddedKey] = URL.createObjectURL(
+          new Blob([bytes], { type: 'model/gltf-binary' })
+        );
+      }
+
+      return embeddedModelUrls[config.embeddedKey];
+    }
+
+    function getModelSources(config) {
+      const sources = [config.modelPath];
+      const embeddedSource = getEmbeddedModelSource(config);
+      if (embeddedSource) {
+        sources.push(embeddedSource);
+      }
+      return [...new Set(sources)];
+    }
+
+    function loadModelWithFallback(sources, onLoad, onError, attempt = 0) {
+      if (attempt >= sources.length) {
+        onError(new Error('All model sources failed to load'));
+        return;
+      }
+
+      const source = sources[attempt];
+      loader.load(
+        source,
+        (gltf) => onLoad(gltf, source),
+        undefined,
+        (error) => {
+	          console.warn(`Model source failed to load: ${source}`, error);
+          loadModelWithFallback(sources, onLoad, onError, attempt + 1);
+        }
+      );
+    }
+
+    function ensureViewer(key) {
+      if (viewers[key]) {
+        return viewers[key];
+      }
+
+      const config = sceneConfigs[key];
+      if (!config) {
+        return null;
+      }
+
+      return createViewer(key, config);
+    }
+
+    function markViewerVisible(key, isVisible) {
+      const viewer = viewers[key];
+      if (!viewer) return;
+
+      viewer.isVisible = isVisible;
+      viewer.clock.getDelta();
+    }
+
+    function setupLazyViewers() {
+      document.querySelectorAll('.viewer').forEach((container) => {
+        const status = container.querySelector('.viewer-status');
+        if (status) {
+	          status.textContent = 'Scroll here to load the 3D model...';
+          status.className = 'viewer-status is-info';
+        }
+      });
+
+      if (!('IntersectionObserver' in window)) {
+        Object.keys(sceneConfigs).forEach((key) => {
+          const viewer = ensureViewer(key);
+          if (viewer) viewer.isVisible = true;
+        });
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const key = viewerKeysByContainerId.get(entry.target.id);
+            if (!key) return;
+
+            if (entry.isIntersecting) {
+              const viewer = ensureViewer(key);
+              if (viewer) {
+                viewer.isVisible = true;
+                viewer.clock.getDelta();
+              }
+              return;
+            }
+
+            markViewerVisible(key, false);
+          });
+        },
+        {
+          root: null,
+          rootMargin: '420px 0px',
+          threshold: 0.01
+        }
+      );
+
+      document.querySelectorAll('.viewer').forEach((container) => observer.observe(container));
+    }
+
+    function createViewer(key, config) {
+      const container = document.getElementById(config.containerId);
+      const status = container.querySelector('.viewer-status');
+
+	      showStatus('Loading model...', 'info');
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(config.bg);
+
+      const camera = new THREE.PerspectiveCamera(
+        45,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        1000
+      );
+      camera.position.set(...config.cameraPos);
+
+      const isMiniViewer = container.classList.contains('mini-viewer');
+      const shadowsEnabled = !isMiniViewer && config.shadows !== false;
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(isMiniViewer ? 1 : Math.min(window.devicePixelRatio, 1.5));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.shadowMap.enabled = shadowsEnabled;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = config.exposure ?? 0.92;
+      container.appendChild(renderer.domElement);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.autoRotate = false;
+      controls.autoRotateSpeed = 0.8;
+      controls.target.set(0, 1, 0);
+      const clock = new THREE.Clock();
+
+      const ambient = new THREE.AmbientLight(0xffffff, config.ambientIntensity);
+      scene.add(ambient);
+
+      const hemiLight = new THREE.HemisphereLight(
+        config.hemiSky || 0xcbd8ee,
+        config.hemiGround || 0x1a1a1a,
+        config.hemiIntensity || 0.2
+      );
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(config.lightColor, config.dirIntensity);
+      dirLight.position.set(5, 8, 6);
+      dirLight.castShadow = shadowsEnabled;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 0.5;
+      dirLight.shadow.camera.far = 80;
+      dirLight.shadow.bias = -0.0004;
+      scene.add(dirLight);
+
+      const rimLight = new THREE.PointLight(0xffffff, config.rimIntensity ?? 1.2, 30);
+      rimLight.position.set(-4, 3, -3);
+      scene.add(rimLight);
+
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(8, 64),
+        new THREE.MeshStandardMaterial({
+          color: 0x222831,
+          metalness: 0.1,
+          roughness: 0.85,
+          transparent: true,
+          opacity: 0.45
+        })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -1.2;
+      floor.receiveShadow = shadowsEnabled;
+      scene.add(floor);
+
+      let modelRoot = null;
+
+      function showStatus(message, tone = 'warning') {
+        status.textContent = message;
+        status.className = `viewer-status is-${tone}`;
+      }
+
+      const viewer = {
+        scene,
+        camera,
+        renderer,
+        controls,
+        modelRoot: null,
+        container,
+        status,
+        config,
+        frame: null,
+        mixer: null,
+        animationActions: [],
+        storyCamera: null,
+        useStoryCamera: false,
+        finishHandler: null,
+	        photoLayer: null,
+	        photoShown: false,
+	        wireframe: false,
+	        originalMaterialStates: new Map(),
+	        activeTint: 'original',
+	        isVisible: false,
+	        clock,
+	        shadowsEnabled
+      };
+      viewers[key] = viewer;
+      createPhotoLayer(viewer);
+
+      const modelSources = getModelSources(config);
+
+      loadModelWithFallback(
+        modelSources,
+        (gltf, loadedSource) => {
+          modelRoot = gltf.scene;
+          viewer.modelRoot = modelRoot;
+          viewer.storyCamera = gltf.cameras && gltf.cameras.length > 0 ? gltf.cameras[0] : null;
+          if (gltf.animations && gltf.animations.length > 0) {
+            viewer.mixer = new THREE.AnimationMixer(modelRoot);
+            viewer.animationActions = gltf.animations.map((clip) => {
+              const action = viewer.mixer.clipAction(clip);
+              action.clampWhenFinished = true;
+              action.setLoop(THREE.LoopOnce, 1);
+              return action;
+            });
+	          }
+	          const needsFallbackMaterial = applyFallbackMaterials(modelRoot, config);
+	          tuneModelAppearance(modelRoot, key);
+	          captureOriginalMaterialColors(viewer);
+	          applyModelTint(viewer, viewer.activeTint);
+	          modelRoot.scale.setScalar(config.modelScale);
+          scene.add(modelRoot);
+          viewer.frame = frameModel(modelRoot, camera, controls, floor);
+          const usedEmbeddedFallback = loadedSource !== modelSources[0];
+	          const animationInfo = viewer.animationActions.length > 0
+	            ? ` ${viewer.animationActions.length} animation clip(s) detected; click the story button to play once.`
+	            : '';
+	          showStatus(
+	            usedEmbeddedFallback
+	              ? 'The latest temple.glb did not load, so the older embedded backup is being displayed.'
+	              : needsFallbackMaterial
+	                ? `${config.modelPath} is displayed with temporary materials because this model was exported without visible materials.`
+	                : `${config.modelPath} loaded.${animationInfo}`,
+	            'info'
+	          );
+	        },
+	        (error) => {
+	          console.error(`Model failed to load: ${config.modelPath}`, error);
+	          showStatus(`Model failed to load: ${config.modelPath}. Please confirm that the updated GLB file has been uploaded to the server.`);
+          const fallback = new THREE.Mesh(
+            new THREE.BoxGeometry(1.5, 1.5, 1.5),
+            new THREE.MeshStandardMaterial({ color: 0xd4af37 })
+          );
+          fallback.position.y = 0.2;
+          scene.add(fallback);
+          modelRoot = fallback;
+        }
+      );
+
+      function animate() {
+        const delta = clock.getDelta();
+        const shouldRender = viewer.isVisible && !viewer.photoShown;
+        if (shouldRender) {
+          requestAnimationFrame(animate);
+        } else {
+          window.setTimeout(animate, 250);
+        }
+
+        if (!shouldRender) {
+          return;
+        }
+
+        if (viewer.mixer) {
+          viewer.mixer.update(delta);
+        }
+        controls.update();
+        const activeCamera = viewer.useStoryCamera && viewer.storyCamera ? viewer.storyCamera : camera;
+        renderer.render(scene, activeCamera);
+      }
+      animate();
+      return viewer;
+    }
+
+    function showViewerStatus(viewer, message, tone = 'info') {
+      if (!viewer || !viewer.status) return;
+      viewer.status.textContent = message;
+      viewer.status.className = `viewer-status is-${tone}`;
+    }
+
+    function createPhotoLayer(viewer) {
+      if (!viewer.config.photoPath) return;
+
+      const layer = document.createElement('div');
+      layer.className = 'photo-overlay';
+      layer.setAttribute('aria-hidden', 'true');
+
+      const image = document.createElement('img');
+      image.alt = `${viewer.config.containerId} real reference photo`;
+      image.src = viewer.config.photoPath;
+
+      const missing = document.createElement('div');
+      missing.className = 'photo-missing';
+	      missing.textContent = `Reference photo not found: ${viewer.config.photoPath}. Please place the real photo in the photos folder and use the matching jpg filename.`;
+
+      image.addEventListener('error', () => {
+        layer.classList.add('is-missing');
+      });
+
+      image.addEventListener('load', () => {
+        layer.classList.remove('is-missing');
+      });
+
+      layer.appendChild(image);
+      layer.appendChild(missing);
+      viewer.container.appendChild(layer);
+      viewer.photoLayer = layer;
+    }
+
+    function clearStoryFinishHandler(viewer) {
+      if (viewer?.mixer && viewer.finishHandler) {
+        viewer.mixer.removeEventListener('finished', viewer.finishHandler);
+      }
+      if (viewer) {
+        viewer.finishHandler = null;
+      }
+    }
+
+    function getStoryActions(viewer) {
+      return viewer.animationActions;
+    }
+
+    function getClipNames(actions) {
+      return actions.map((action) => action.getClip().name || 'Story').join(' / ');
+    }
+
+    function clipUsesCamera(action) {
+      return action.getClip().tracks.some((track) => {
+        const trackName = track.name.toLowerCase();
+	        return trackName.includes('camera') || trackName.includes('\u76f8\u673a') || trackName.includes('\u6444\u50cf\u673a');
+      });
+    }
+
+    function applyFallbackMaterials(root, config) {
+      let patchedMeshes = 0;
+
+      root.traverse((child) => {
+        if (!child.isMesh) return;
+
+        const originalMaterial = child.material;
+        const hasMaterial = Array.isArray(originalMaterial)
+          ? originalMaterial.some(Boolean)
+          : Boolean(originalMaterial);
+
+        if (hasMaterial) {
+          return;
+        }
+
+        child.material = new THREE.MeshStandardMaterial({
+          color: config.fallbackMaterial.color,
+          emissive: config.fallbackMaterial.emissive,
+          metalness: 0.18,
+          roughness: 0.72
+        });
+        patchedMeshes += 1;
+      });
+
+      if (patchedMeshes > 0) {
+        root.traverse((child) => {
+          if (!child.isMesh) return;
+          child.castShadow = true;
+          child.receiveShadow = true;
+        });
+        return true;
+      }
+
+      return false;
+    }
+
+	    function tuneModelAppearance(root, key) {
+	      root.traverse((child) => {
+	        if (!child.isMesh) return;
+        child.castShadow = true;
+        child.receiveShadow = true;
+
+        if (key !== 'scene1') return;
+
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        materials.forEach((material) => {
+          if (!material || material.isMeshStandardMaterial !== true) return;
+
+          const color = material.color;
+          const hsl = { h: 0, s: 0, l: 0 };
+          color.getHSL(hsl);
+          const looksGolden = hsl.h > 0.08 && hsl.h < 0.17 && hsl.s > 0.35;
+
+          if (looksGolden) {
+            material.metalness = Math.max(material.metalness ?? 0, 0.7);
+            material.roughness = Math.max(material.roughness ?? 0.25, 0.35);
+            material.envMapIntensity = 0.55;
+          } else {
+            material.metalness = Math.min(material.metalness ?? 0, 0.1);
+            material.roughness = Math.max(material.roughness ?? 0.5, 0.82);
+            material.envMapIntensity = 0.2;
+          }
+
+          material.needsUpdate = true;
+	        });
+	      });
+	    }
+
+	    function getMaterialList(material) {
+	      return Array.isArray(material) ? material : [material];
+	    }
+
+	    function captureOriginalMaterialColors(viewer) {
+	      const materialStates = new Map();
+	      if (!viewer.modelRoot) {
+	        viewer.originalMaterialStates = materialStates;
+	        return;
+	      }
+
+	      viewer.modelRoot.traverse((child) => {
+	        if (!child.isMesh || !child.material) return;
+
+	        getMaterialList(child.material).forEach((material) => {
+	          if (!material || materialStates.has(material)) return;
+	          materialStates.set(material, {
+	            color: material.color ? material.color.clone() : null,
+	            emissive: material.emissive ? material.emissive.clone() : null
+	          });
+	        });
+	      });
+
+	      viewer.originalMaterialStates = materialStates;
+	    }
+
+	    function getTintOption(tintName) {
+	      if (COLOR_TINTS[tintName]) {
+	        return COLOR_TINTS[tintName];
+	      }
+
+	      if (/^#[0-9a-f]{6}$/i.test(tintName)) {
+	        return {
+	          name: tintName,
+	          label: 'Custom color',
+	          color: Number(`0x${tintName.slice(1)}`),
+	          strength: 0.5,
+	          emissiveStrength: 0.05
+	        };
+	      }
+
+	      return COLOR_TINTS.original;
+	    }
+
+	    function applyModelTint(viewer, tintName = 'original') {
+	      const tint = getTintOption(tintName);
+	      viewer.activeTint = tint.name;
+	      if (!viewer.originalMaterialStates || viewer.originalMaterialStates.size === 0) return;
+
+	      const tintColor = tint.color === null ? null : new THREE.Color(tint.color);
+	      viewer.originalMaterialStates.forEach((state, material) => {
+	        if (material.color && state.color) {
+	          material.color.copy(state.color);
+	          if (tintColor) {
+	            material.color.lerp(tintColor, tint.strength ?? 0.5);
+	          }
+	        }
+
+	        if (material.emissive && state.emissive) {
+	          material.emissive.copy(state.emissive);
+	          if (tintColor && tint.emissiveStrength) {
+	            material.emissive.lerp(tintColor, tint.emissiveStrength);
+	          }
+	        }
+
+	        material.needsUpdate = true;
+	      });
+	    }
+
+	    function syncColorButtons(key, tintName) {
+	      document.querySelectorAll('.color-control').forEach((group) => {
+	        if (group.dataset.viewerKey !== key) return;
+
+	        group.querySelectorAll('.color-swatch').forEach((button) => {
+	          const isActive = button.dataset.tint === tintName;
+	          button.classList.toggle('is-active', isActive);
+	          button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+	        });
+	      });
+	    }
+
+	    function setupColorControls() {
+	      Object.entries(sceneConfigs).forEach(([key, config]) => {
+	        if (!config.photoPath) return;
+
+	        const container = document.getElementById(config.containerId);
+	        const card = container?.closest('.model-card');
+	        const controls = card?.querySelector('.controls');
+	        if (!controls || controls.querySelector('.color-control')) return;
+
+	        const group = document.createElement('div');
+	        group.className = 'color-control';
+	        group.dataset.viewerKey = key;
+	        group.setAttribute('aria-label', 'Color tint options');
+
+	        const label = document.createElement('span');
+	        label.className = 'color-label';
+	        label.textContent = 'Color tint';
+	        group.appendChild(label);
+
+	        PROP_COLOR_OPTIONS.forEach((option) => {
+	          const button = document.createElement('button');
+	          button.type = 'button';
+	          button.className = 'color-swatch';
+	          button.dataset.tint = option.name;
+	          button.style.setProperty('--swatch', option.css);
+	          button.textContent = option.label;
+	          button.setAttribute('aria-pressed', option.name === 'original' ? 'true' : 'false');
+	          button.addEventListener('click', () => {
+	            window.setModelColor(key, option.name);
+	          });
+	          group.appendChild(button);
+	        });
+
+	        const customLabel = document.createElement('label');
+	        customLabel.className = 'custom-color';
+	        customLabel.textContent = 'Custom';
+
+	        const customInput = document.createElement('input');
+	        customInput.type = 'color';
+	        customInput.value = '#d4af37';
+	        customInput.setAttribute('aria-label', 'Choose a custom color tint');
+	        customInput.addEventListener('input', () => {
+	          window.setModelColor(key, customInput.value);
+	        });
+
+	        customLabel.appendChild(customInput);
+	        group.appendChild(customLabel);
+
+	        controls.appendChild(group);
+	        syncColorButtons(key, 'original');
+	      });
+	    }
+
+    function frameModel(object, camera, controls, floor) {
+      object.updateWorldMatrix(true, true);
+      const box = new THREE.Box3().setFromObject(object);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+
+      object.position.x -= center.x;
+      object.position.y -= center.y - size.y * 0.1;
+      object.position.z -= center.z;
+
+      object.updateWorldMatrix(true, true);
+
+      const framedBox = new THREE.Box3().setFromObject(object);
+      const framedCenter = framedBox.getCenter(new THREE.Vector3());
+      const framedSize = framedBox.getSize(new THREE.Vector3());
+      const maxDim = Math.max(framedSize.x, framedSize.y, framedSize.z, 1);
+      const fov = THREE.MathUtils.degToRad(camera.fov);
+      const distance = (maxDim / (2 * Math.tan(fov / 2))) * 1.2;
+
+      camera.near = Math.max(0.1, distance / 100);
+      camera.far = Math.max(1000, distance * 20);
+      camera.position.set(
+        framedCenter.x + distance * 0.28,
+        framedCenter.y + Math.max(framedSize.y * 0.35, distance * 0.18),
+        framedCenter.z + distance
+      );
+      camera.updateProjectionMatrix();
+
+      floor.scale.setScalar(Math.max(maxDim / 8, 1.5));
+      floor.position.y = framedCenter.y - framedSize.y * 0.5 - 0.2;
+
+      controls.target.copy(framedCenter);
+      controls.minDistance = Math.max(distance * 0.35, 1);
+      controls.maxDistance = distance * 4;
+      controls.update();
+
+      return {
+        center: framedCenter.clone(),
+        size: framedSize.clone(),
+        distance,
+        defaultCamera: camera.position.clone(),
+        defaultTarget: controls.target.clone()
+      };
+    }
+
+    window.focusScene = function(key) {
+      const element = document.getElementById(key);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    window.setCameraView = function(key, viewName) {
+      const viewer = ensureViewer(key);
+      if (!viewer) return;
+      viewer.isVisible = true;
+      if (!viewer.frame) {
+	        showViewerStatus(viewer, 'The model is still loading. Please wait before changing the camera view.', 'info');
+        return;
+      }
+
+      const { camera, controls, frame } = viewer;
+      const center = frame.center;
+      const size = frame.size;
+      const distance = frame.distance;
+      const height = Math.max(size.y * 0.45, distance * 0.18);
+      const target = center.clone();
+      let position = frame.defaultCamera.clone();
+
+      if (viewName === 'front') {
+        position = new THREE.Vector3(center.x, center.y + height, center.z + distance);
+      }
+
+      if (viewName === 'close') {
+        position = new THREE.Vector3(center.x, center.y + size.y * 0.25, center.z + distance * 0.42);
+      }
+
+      if (viewName === 'top') {
+        position = new THREE.Vector3(center.x, center.y + distance * 1.05, center.z + distance * 0.08);
+        target.y = center.y;
+      }
+
+      if (viewName === 'story') {
+        const direction = key === 'scene1' ? -0.2 : key === 'scene2' ? 0.12 : -0.28;
+        position = new THREE.Vector3(
+          center.x + distance * 0.28,
+          center.y + Math.max(size.y * 0.32, distance * 0.16),
+          center.z + distance * 0.68
+        );
+        target.set(center.x, center.y + size.y * 0.18, center.z + size.z * direction);
+      }
+
+      camera.position.copy(position);
+      controls.target.copy(target);
+      camera.lookAt(target);
+      controls.update();
+    }
+
+    window.playStoryAnimation = function(key, button) {
+      const viewer = ensureViewer(key);
+      if (!viewer) return;
+      viewer.isVisible = true;
+      if (!viewer.frame) {
+	        showViewerStatus(viewer, 'The model is still loading. Please play the story animation after it finishes loading.', 'info');
+        return;
+      }
+
+      setCameraView(key, 'story');
+
+      if (!viewer.animationActions.length || !viewer.mixer) {
+        showViewerStatus(
+          viewer,
+	          'The loaded GLB does not contain animation yet. Please export it again from Blender with Animation enabled; if the shot uses camera movement, export the Camera as well.',
+          'warning'
+        );
+        return;
+      }
+
+      const actions = getStoryActions(viewer);
+      const clipNames = getClipNames(actions);
+      const shouldUseStoryCamera = Boolean(viewer.storyCamera && actions.some((action) => clipUsesCamera(action)));
+      const unfinishedActions = new Set(actions);
+
+      clearStoryFinishHandler(viewer);
+      viewer.mixer.stopAllAction();
+      viewer.useStoryCamera = shouldUseStoryCamera;
+      viewer.controls.autoRotate = false;
+      viewer.controls.enabled = !shouldUseStoryCamera;
+
+      actions.forEach((action) => {
+        action.reset();
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+        action.play();
+      });
+
+	      if (button) {
+	        if (!button.dataset.defaultText) {
+	          button.dataset.defaultText = button.textContent;
+	        }
+	        button.classList.add('is-active');
+	        button.textContent = 'Playing...';
+	      }
+	
+	      showViewerStatus(viewer, `Playing ${actions.length} animation clip(s): ${clipNames}.`, 'info');
+
+      viewer.finishHandler = (event) => {
+        if (!unfinishedActions.has(event.action)) return;
+        unfinishedActions.delete(event.action);
+        if (unfinishedActions.size > 0) return;
+
+        viewer.useStoryCamera = false;
+        viewer.controls.enabled = true;
+        clearStoryFinishHandler(viewer);
+
+	        if (button) {
+	          button.classList.remove('is-active');
+	          button.textContent = button.dataset.defaultText || 'Story';
+	        }
+	
+	        showViewerStatus(viewer, `Animation finished: ${clipNames}.`, 'info');
+	      };
+      viewer.mixer.addEventListener('finished', viewer.finishHandler);
+    }
+
+    window.toggleWireframe = function(key, button) {
+      const viewer = ensureViewer(key);
+      if (!viewer) return;
+      viewer.isVisible = true;
+      if (!viewer.modelRoot) {
+	        showViewerStatus(viewer, 'The model is still loading. Please wait before toggling lines.', 'info');
+        return;
+      }
+
+      viewer.wireframe = !viewer.wireframe;
+      viewer.modelRoot.traverse((child) => {
+        if (!child.isMesh || !child.material) return;
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        materials.forEach((material) => {
+          material.wireframe = viewer.wireframe;
+          material.needsUpdate = true;
+        });
+      });
+
+      if (button) {
+        button.classList.toggle('is-active', viewer.wireframe);
+	        button.textContent = viewer.wireframe ? 'Restore material' : 'Show lines';
+      }
+    }
+
+	    window.togglePhoto = function(key, button) {
+	      const viewer = ensureViewer(key);
+	      if (!viewer || !viewer.photoLayer) return;
+
+      viewer.photoShown = !viewer.photoShown;
+      viewer.photoLayer.classList.toggle('is-visible', viewer.photoShown);
+      viewer.photoLayer.setAttribute('aria-hidden', viewer.photoShown ? 'false' : 'true');
+
+      if (viewer.photoShown) {
+        viewer.controls.autoRotate = false;
+      }
+
+      if (button) {
+        button.classList.toggle('is-active', viewer.photoShown);
+	        button.textContent = viewer.photoShown ? 'Back to 3D' : 'Photo';
+	      }
+	    }
+
+	    window.setModelColor = function(key, tintName) {
+	      const viewer = ensureViewer(key);
+	      if (!viewer) return;
+
+	      const tint = getTintOption(tintName);
+	      viewer.activeTint = tint.name;
+	      viewer.isVisible = true;
+	      syncColorButtons(key, tint.name);
+
+	      if (!viewer.modelRoot) {
+	        showViewerStatus(viewer, 'The color tint will be applied after this model finishes loading.', 'info');
+	        return;
+	      }
+
+	      applyModelTint(viewer, tint.name);
+	      showViewerStatus(
+	        viewer,
+	        tint.name === 'original'
+	          ? 'Original material color restored.'
+	          : `${tint.label} tint applied while keeping the original material details.`,
+	        'info'
+	      );
+	    }
+	
+	    window.toggleMusic = function(button) {
+      const bgm = document.getElementById('bgm');
+      const status = document.getElementById('music-status');
+      if (!bgm) return;
+
+      if (bgm.paused) {
+        const playPromise = bgm.play();
+        if (playPromise) {
+          playPromise
+            .then(() => {
+              if (button) button.textContent = 'Pause music';
+              if (status) status.textContent = 'Music playing';
+            })
+            .catch(() => {
+              if (status) status.textContent = 'Click again or use a local server';
+            });
+        }
+      } else {
+        bgm.pause();
+        if (button) button.textContent = 'Play music';
+        if (status) status.textContent = 'Music paused';
+      }
+    }
+
+    window.setMusicVolume = function(value) {
+      const bgm = document.getElementById('bgm');
+      const status = document.getElementById('music-status');
+      if (!bgm) return;
+
+      bgm.volume = Number(value);
+      if (status && !bgm.paused) {
+        status.textContent = `Volume ${Math.round(bgm.volume * 100)}%`;
+      }
+    }
+
+    window.toggleRotation = function(key, button) {
+      const viewer = ensureViewer(key);
+      if (viewer) {
+        viewer.isVisible = true;
+        viewer.controls.autoRotate = !viewer.controls.autoRotate;
+        if (button) {
+	          button.textContent = viewer.controls.autoRotate ? 'Stop rotation' : 'Start rotation';
+        }
+      }
+    }
+
+    function onResize() {
+      Object.values(viewers).forEach((viewer) => {
+        const { container, camera, renderer } = viewer;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        if (viewer.storyCamera && viewer.storyCamera.isPerspectiveCamera) {
+          viewer.storyCamera.aspect = container.clientWidth / container.clientHeight;
+          viewer.storyCamera.updateProjectionMatrix();
+        }
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+    }
+
+    window.addEventListener('resize', onResize);
+
+	    setupColorControls();
+	    setupLazyViewers();
+	    }
+	  </script>
+</body>
+</html>
